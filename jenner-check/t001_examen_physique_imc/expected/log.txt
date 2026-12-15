@@ -1,0 +1,424 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2          libname source ".";
+NOTE: Libref SOURCE was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_e3c13baa7420468d84708f4dd627ed1f
+3          data source.physical_exam;
+4           input usubjid $ visid wgt hgt sex $ @@;
+5           datalines;
+12         ;
+13         run;
+
+NOTE: Jenner went to a new line when the INPUT statement reached past the end of a line.
+NOTE: The data set SOURCE.PHYSICAL_EXAM has 13 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+14         data source.date_of_visit;
+15          input usubjid $ visid visdt :date9.;
+16          format visdt date9.;
+17          datalines;
+31         ;
+32         run;
+
+NOTE: The data set SOURCE.DATE_OF_VISIT has 13 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+33         data source.dm_trt;
+34          input usubjid $ visid trtcd $ sex $;
+35          datalines;
+42         ;
+43         run;
+
+NOTE: The data set SOURCE.DM_TRT has 6 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+44
+45         /* -------------------- 2.2.1 Calcul de l'IMC -----------------------*/
+46
+47         /*Pour chaque patient seule une visite nous donne sa taille
+48         et plusieurs nous donnent son poids*/
+49
+50         /*On extrait donc la taille pour la liée à chaque mesure de poids*/
+51         DATA source.physical_exam_taille;
+52         SET source.physical_exam;
+53         /*On garde l'identifiant des patient et leur taille
+54         uniquement si la taille est belle est bien renseignée*/
+55         KEEP usubjid HGT;
+56         IF (^missing(HGT))
+57         then output;
+58         RUN;
+
+NOTE: There were 13 observations read from the data set SOURCE.PHYSICAL_EXAM.
+NOTE: The data set SOURCE.PHYSICAL_EXAM_TAILLE has 6 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+59
+60         /*Puis on la trie par patient*/
+61         PROC SORT
+62         DATA =source.physical_exam_taille;
+63         BY usubjid;
+64         RUN;
+NOTE: There were 6 observations read from the data set SOURCE.PHYSICAL_EXAM_TAILLE.
+NOTE: The data set SOURCE.PHYSICAL_EXAM_TAILLE has 6 observations and 2 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+65
+66         /*On enlève la taille de la table
+67         pour ne l'avoir qu'une fois lors de la fusion */
+68         DATA source.physical_exam_sans_taille;
+69         SET source.physical_exam;
+70         DROP HGT;
+71         RUN;
+
+NOTE: There were 13 observations read from the data set SOURCE.PHYSICAL_EXAM.
+NOTE: The data set SOURCE.PHYSICAL_EXAM_SANS_TAILLE has 13 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+72
+73         /*De même on la trie par patient pour avoir
+74         le meme ordre que la table contenant les tailles*/
+75         PROC SORT
+76         DATA =source.physical_exam_sans_taille;
+77         BY usubjid;
+78         RUN;
+NOTE: There were 13 observations read from the data set SOURCE.PHYSICAL_EXAM_SANS_TAILLE.
+NOTE: The data set SOURCE.PHYSICAL_EXAM_SANS_TAILLE has 13 observations and 4 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+79
+80         /* Puis on fusionne les deux tables afin de faire correspondre la taille
+81         avec chaque mesure de poids que l'on possède par patient*/
+82         DATA source.physical_exam_taille_poids;
+83         MERGE source.physical_exam_sans_taille (IN=mark1)
+84         	  source.physical_exam_taille (IN=mark2);
+85         BY usubjid;
+86         if mark1
+87         then output;
+88         RUN;
+
+NOTE: There were 13 observations read from the data set SOURCE.PHYSICAL_EXAM_SANS_TAILLE.
+NOTE: There were 6 observations read from the data set SOURCE.PHYSICAL_EXAM_TAILLE.
+NOTE: The data set SOURCE.PHYSICAL_EXAM_TAILLE_POIDS has 13 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+89
+90         /*Enfin on calcul l'imc des patient pour chaque visite médicale*/
+91         DATA source.physical_exam_imc;
+92         set source.physical_exam_taille_poids;
+93         ATTRIB IMC
+94         	LABEL="IMC";
+95         if (WGT > 200)
+96         then WGT = (WGT/35.2739619);
+97         IMC = round(WGT/((HGT/100)**2),0.01);
+98         if (^missing(HGT) AND ^missing(WGT))
+99         then output;
+100        RUN;
+
+NOTE: There were 13 observations read from the data set SOURCE.PHYSICAL_EXAM_TAILLE_POIDS.
+NOTE: The data set SOURCE.PHYSICAL_EXAM_IMC has 13 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+101
+102
+103
+104        /* -------------------- 2.2.2 Fusion physicam_exam, date_of_visit et DM_TRT -----------------------*/
+105        /*On trie les 3 tables*/
+106        PROC SORT
+107        DATA =source.physical_exam_imc;
+108        BY usubjid visid;
+109        RUN;
+NOTE: There were 13 observations read from the data set SOURCE.PHYSICAL_EXAM_IMC.
+NOTE: The data set SOURCE.PHYSICAL_EXAM_IMC has 13 observations and 6 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+110
+111        PROC SORT
+112        DATA =source.date_of_visit;
+113        BY usubjid visid;
+114        RUN;
+NOTE: There were 13 observations read from the data set SOURCE.DATE_OF_VISIT.
+NOTE: The data set SOURCE.DATE_OF_VISIT has 13 observations and 3 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+115
+116        PROC SORT
+117        DATA =source.DM_TRT;
+118        BY usubjid visid;
+119        RUN;
+NOTE: There were 6 observations read from the data set SOURCE.DM_TRT.
+NOTE: The data set SOURCE.DM_TRT has 6 observations and 4 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+120
+121
+122        /*On fusionnes les 3 tables*/
+123        /*Dans un premier temp on fusionne physical_exam et date_of_visit
+124        afin de faire correspondre une date à chaque visite
+125        ayant donner lieu à un examen physique */
+126        DATA source.phyExam_dateVisit;
+127        MERGE source.physical_exam_imc (IN=mark1)
+128        	  source.date_of_visit (IN=mark2);
+129        BY usubjid visid;
+130        if mark1
+131        then output;
+132        RUN;
+
+NOTE: There were 13 observations read from the data set SOURCE.PHYSICAL_EXAM_IMC.
+NOTE: There were 13 observations read from the data set SOURCE.DATE_OF_VISIT.
+NOTE: The data set SOURCE.PHYEXAM_DATEVISIT has 13 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+133
+134        PROC SORT
+135        DATA =source.phyExam_dateVisit;
+136        BY usubjid visid;
+137        RUN;
+NOTE: There were 13 observations read from the data set SOURCE.PHYEXAM_DATEVISIT.
+NOTE: The data set SOURCE.PHYEXAM_DATEVISIT has 13 observations and 7 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+138
+139        /*Puis on fusionne phyExam_dateVisit et DM_TRT
+140        afin de faire correspondre à chaque visite medicale
+141        les informations sur le patient et son groupe de traitement */
+142        DATA source.PE;
+143        MERGE source.phyExam_dateVisit (IN=mark1)
+144        	  source.DM_TRT (IN=mark2);
+145        BY usubjid;
+146        if mark1
+147        then output;
+148        RUN;
+
+NOTE: There were 13 observations read from the data set SOURCE.PHYEXAM_DATEVISIT.
+NOTE: There were 6 observations read from the data set SOURCE.DM_TRT.
+NOTE: The data set SOURCE.PE has 13 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+149
+150
+151
+152        /* -------------------- 2.2.3 Création de PE_Last_Visit et analyse graphique de l'imc -----------------------*/
+153
+154        /*Creation de PE_Last_Visit*/
+155
+156        /*On trie par patient et par ordre decroissant de date de visite*/
+157        PROC SORT DATA=source.PE nodupkey;
+158        BY usubjid descending visdt;
+159        RUN;
+NOTE: There were 13 observations read from the data set SOURCE.PE.
+NOTE: 0 observations with duplicate key values were deleted.
+NOTE: The data set SOURCE.PE has 13 observations and 8 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+160
+161        /*Puis on ne garde que la première ligne en eliminant les doublons par patient
+162        Et on stocke cela dans une nouvelle table PE_Last_Visit
+163        La visdt est donc la date de dernère visite*/
+164        PROC SORT DATA=source.PE
+165        Out=source.PE_Last_Visit nodupkey;
+166        BY usubjid;
+167        RUN;
+NOTE: There were 13 observations read from the data set SOURCE.PE.
+NOTE: 7 observations with duplicate key values were deleted.
+NOTE: The data set SOURCE.PE_LAST_VISIT has 6 observations and 8 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+168
+169        /*A) IMC moyen par groupes de traitement*/
+170        /*L'option mean permet d'obtenir la moyenne*/
+171        PROC MEANS DATA=source.PE_Last_Visit mean;
+172        class trtcd;
+173        var imc;
+174        RUN;
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+175        /*Affichage sous forme de boites à moustaches*/
+176        PROC SGPLOT DATA=source.PE_Last_Visit;
+177        Hbox imc /Category=trtcd;
+178        Title "IMC par groupe de traitement";
+179        RUN;
+NOTE: Listing image output written to ./ods_output/sgplot.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.12 seconds
+      cpu time            0.10 seconds
+      
+
+180
+181        /*B) Test d'égalité d'IMC avec ANOVA*/
+182        Proc anova data=source.PE_Last_Visit;
+183        	class trtcd;
+184        	model imc=trtcd;
+185        RUN;
+186        /*
+187        Precisez les hypothèses du test et les verifications a faire pour l'utiliser.
+188        	On a pour hypothèse H0 que l'imc de chaque groupe est égal,
+189         	c'est-à-dire qu'il n'est pas influencé par le traitement.
+190         	On prends pour valeur de rejet 5%.
+191         	Donc si l'air obtenue avec la p-valeur est inférieure à 0.05 on rejète H0.
+192        Réalisez le test et tirez des conclusions.
+193        	Avec la procedure Anova on obtient une aire de 0.5523,
+194        	donc on ne rejète pas H0.
+195        */
+196
+197
+198        /* -------------------- 2.2.4 Analyse descriptive de PE -----------------------*/
+199        /*On analysera les variables poids et tailles*/
+200
+201        /* Analyse par rapport à tout les patients (minimum, maximum et moyenne) */
+202        /*Poids*/
+203        Proc Means data=source.PE max min mean;
+NOTE: PROCEDURE ANOVA used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+204        var wgt;
+205        title "Poids par rapport à tout les patients";
+206        RUN;
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+207
+208        /*Taille*/
+209        Proc Means data=source.PE max min mean;
+210        var hgt;
+211        title "Taille par rapport à tout les patients";
+212        RUN;
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+213        /* Commentaire du resultat :
+214        On observe une grande disparité les maximum et minimum pour les deux variables.
+215        Toutefois, si l'on regarde les moyennes il s'agit de résultats que
+216        l'on peut s'attendre facilement à obtenir.*/
+217
+218        /* Analyse par rapport au sexe (minimum, maximum et moyenne) */
+219        /*Poids*/
+220        Proc Means data=source.PE max min mean;
+221        var wgt;
+222        class sex;
+223        title "Poids par rapport au sexe";
+224        RUN;
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+225
+226        /*Taille*/
+227        Proc Means data=source.PE max min mean;
+228        var hgt;
+229        class sex;
+230        title "Taille par rapport au sexe";
+231        RUN;
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+232        /* Commentaire du resultat :
+233        De la même manière que pour l'analyse précédante,
+234        on observe un très grand écart entre les maximum et minimum pour les deux variables.
+235        Toutefois, on observe de grandes disparités entre hommes et femmes ce qui permet de nuancer ces écarts,
+236        ceux-ci étants moins grands car les bornes n'appartienent pas au même sexe.*/
+237
+238
+239        /* Analyse par rapport au groupe de traitement
+240        Affichage sous forme de boites à moustaches */
+241        /*Poids*/
+242        PROC SGPLOT DATA=source.PE;
+243        Hbox wgt /Category=trtcd;
+244        Title "Poids par groupe de traitement";
+245        RUN;
+NOTE: Listing image output written to ./ods_output/sgplot1.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.06 seconds
+      cpu time            0.06 seconds
+      
+
+246        /* Commentaire du resultat :
+247        Les moyennes du poids par groupes de traitement sont très
+248        proches les unes des autres. Cependant, on observe des disparités
+249        au niveau des maximum et minimum. Les groupe 1 et 2 sont assez semblables
+250        car ils ont les mêmes ordres de grandeurs, avec tout deux une grande différence
+251        entre le minimum et le maximum.
+252        Le groupe 3 lui connait une plus peite difference entre ses patient ayant
+253        le poids minimum et maximum.*/
+254
+255
+256        /*Taille*/
+257        PROC SGPLOT DATA=source.PE;
+258        Hbox hgt /Category=trtcd;
+259        Title "Taille par groupe de traitement";
+260        RUN;
+NOTE: Listing image output written to ./ods_output/sgplot2.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.06 seconds
+      cpu time            0.06 seconds
+      
+
+261        /* Commentaire du resultat :
+262        Les moyennes de la taille par groupes de traitement sont très
+263        proches pour les groupe 1 et 2, celle du 3 est plus faible.
+264        Pour ce qui est des maximum et minimum on observe de grandes différences.
+265        Le groupe 3 est, comme pour le poids, le groupe avec la plus petite
+266        différence entre les deux extrêmes.*/

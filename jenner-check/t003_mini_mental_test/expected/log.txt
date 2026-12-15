@@ -1,0 +1,501 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2          libname source ".";
+NOTE: Libref SOURCE was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_0c2ab8ab14f44466b295ab6f9e9fdfa0
+3          data source.mmse_result;
+4           length usubjid $7 visid $2 visdesc $4;
+5           input usubjid $ visid $ visdesc $ mmsed1 $ mmsed2 $ mmsed3 $ mmsed5 $ mmsed6 $ mmsed7 $ mmsed8 $ mmsed9 $ mmsed10 $ mmses1-mmses3 mmses5-mmses10;
+6           datalines;
+25         ;
+26         run;
+
+NOTE: The data set SOURCE.MMSE_RESULT has 18 observations and 21 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+27         data source.treatment_assignment;
+28          length usubjid $7;
+29          input usubjid $ visid trtcd $ trtdesc $;
+30          datalines;
+37         ;
+38         run;
+
+NOTE: The data set SOURCE.TREATMENT_ASSIGNMENT has 6 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+39         data source.dm_trt;
+40          length usubjid $7;
+41          input usubjid $ sex $ age_today ed_group trtdesc $;
+42          datalines;
+49         ;
+50         run;
+
+NOTE: The data set SOURCE.DM_TRT has 6 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+51
+52         /*---------------------------2.4.1---------------------------*/
+53
+54         /* Tri du dataset MMSE_RESULT par patient et visite */
+55         PROC SORT DATA = source.MMSE_RESULT OUT = source.MMSE_SORT;
+56           BY  USUBJID VISDESC;
+57         RUN ;
+NOTE: There were 18 observations read from the data set SOURCE.MMSE_RESULT.
+NOTE: The data set SOURCE.MMSE_SORT has 18 observations and 21 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+58         /* Passage des questions en colonne, variables pivots : patient et visite*/
+59         PROC TRANSPOSE DATA = source.MMSE_SORT OUT = source.MMSE_PRP1 PREFIX=question;
+60           BY USUBJID VISDESC;
+61           VAR MMSED1 MMSED2 MMSED3 MMSED5 MMSED6 MMSED7 MMSED8 MMSED9 MMSED10;
+62         RUN ;
+NOTE: The data set SOURCE.MMSE_PRP1 has 162 observations and 4 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+63
+64         /* Passage des résultats en colonne, variables pivots : patient et visite*/
+65         PROC TRANSPOSE DATA = source.MMSE_SORT OUT = source.MMSE_PRP2 PREFIX=score;
+66           BY USUBJID VISDESC;
+67           VAR MMSES1 MMSES2 MMSES3 MMSES5 MMSES6 MMSES7 MMSES8 MMSES9 MMSES10;
+68         RUN ;
+NOTE: The data set SOURCE.MMSE_PRP2 has 162 observations and 4 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+69
+70         /* Fusion des deux datasets par patient et visite */
+71         DATA source.MMSE_P_VQS ;
+72           MERGE source.MMSE_PRP1 source.MMSE_PRP2 ;
+73           BY  USUBJID VISDESC;
+74           KEEP USUBJID VISDESC question1 score1;
+75           RENAME VISDESC=Visite question1=Label_de_la_question score1=Score;
+76         RUN;
+NOTE: MERGE statement has more than one data set with repeats of BY values.
+
+NOTE: There were 100 observations read from the data set SOURCE.MMSE_PRP1.
+NOTE: There were 100 observations read from the data set SOURCE.MMSE_PRP2.
+NOTE: The data set SOURCE.MMSE_P_VQS has 100 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+77
+78
+79         /*---------------------------2.4.2---------------------------*/
+80         /* Tri du dataset MMSE_P_VQS par patient et question */
+81         PROC SORT DATA = source.MMSE_P_VQS OUT = source.MMSE_SORT2;
+82           BY  usubjid Label_de_la_question;
+83         RUN ;
+NOTE: There were 100 observations read from the data set SOURCE.MMSE_P_VQS.
+NOTE: The data set SOURCE.MMSE_SORT2 has 100 observations and 4 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+84
+85         /* Passage des score en ligne, variables pivots : patient et question*/
+86         PROC TRANSPOSE DATA = source.MMSE_SORT2 OUT = source.MMSE_PQ_S;
+87           BY usubjid Label_de_la_question;
+88           VAR Score;
+89           ID Visite;
+90         RUN ;
+NOTE: The data set SOURCE.MMSE_PQ_S has 36 observations and 8 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+91
+92
+93         /*---------------------------2.4.3---------------------------*/
+94         /* Création du score total par addition des score par question */
+95         DATA source.MMSE_Score_total;
+96         SET source.mmse_result;
+97           ATTRIB Score_total
+98           LABEL="Score total"
+99           LENGTH=3;
+100          Score_total=MMSES1+MMSES2+MMSES3+MMSES5+MMSES6+MMSES7+MMSES8+MMSES9+MMSES10;
+101        RUN;
+
+NOTE: There were 18 observations read from the data set SOURCE.MMSE_RESULT.
+NOTE: The data set SOURCE.MMSE_SCORE_TOTAL has 18 observations and 22 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+102
+103        /* Tri du dataset MMSE_Score_total par patient et visite */
+104        PROC SORT DATA = source.MMSE_Score_total OUT = source.MMSE_SORT3;
+105          BY  USUBJID VISID;
+106        RUN;
+NOTE: There were 18 observations read from the data set SOURCE.MMSE_SCORE_TOTAL.
+NOTE: The data set SOURCE.MMSE_SORT3 has 18 observations and 22 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+107
+108        /* Création d'un dataset sans le numéro de la visite d'assignation de groupe de traitement */
+109        DATA source.trt_temp;
+110          SET source.treatment_assignment;
+111          KEEP USUBJID TRTDESC;
+112        RUN;
+
+NOTE: There were 6 observations read from the data set SOURCE.TREATMENT_ASSIGNMENT.
+NOTE: The data set SOURCE.TRT_TEMP has 6 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+113
+114        /* Fusion des deux datasets par patient */
+115        DATA source.MMSE_Score;
+116          MERGE source.MMSE_SORT3 source.trt_temp;
+117          BY  USUBJID;
+118          KEEP USUBJID VISID Score_total TRTDESC;
+119          RENAME VISID=Visite TRTDESC=Groupe_traitement;
+120        RUN;
+
+NOTE: There were 18 observations read from the data set SOURCE.MMSE_SORT3.
+NOTE: There were 6 observations read from the data set SOURCE.TRT_TEMP.
+NOTE: The data set SOURCE.MMSE_SCORE has 18 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+121
+122
+123        /*---------------------------2.4.4---------------------------*/
+124        /* Calcul des moyennes par groupe de traitement et visite */
+125        PROC MEANS DATA=source.MMSE_SCORE MEAN;
+126        	CLASS Groupe_traitement Visite;
+127        	VAR Score_total;
+128        	ODS EXCLUDE summary;
+129        	ODS OUTPUT summary = source.temp;
+130        RUN;
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+131
+132        /* Cast des visite d'alphanumérique en numérique */
+133        DATA source.temp_cast;
+134            SET source.temp;
+135            num_visit = input(Visite,Best12.);
+136            DROP Visite;
+137        RUN;
+
+NOTE: There were 10 observations read from the data set SOURCE.TEMP.
+NOTE: The data set SOURCE.TEMP_CAST has 10 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+138
+139        /* Tri du dataset temp_cast par visite */
+140        PROC SORT DATA = source.temp_cast OUT = source.temp_sort;
+141            BY num_visit;
+142        RUN;
+NOTE: There were 10 observations read from the data set SOURCE.TEMP_CAST.
+NOTE: The data set SOURCE.TEMP_SORT has 10 observations and 3 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+143
+144        /* Création du graphique avec les visites en ordonné et les moyennes des scores en abscisse */
+145        PROC SGPLOT DATA=source.temp_sort;
+146           title 'Evolution des scores totaux par groupe de traitement en fonction du temps (visite)';
+147           series x=num_visit y=Score_total_Mean / group=Groupe_traitement  name='grouping';
+148           keylegend 'grouping' / type=linecolor;
+149        RUN;
+NOTE: Listing image output written to ./ods_output/sgplot.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.19 seconds
+      cpu time            0.17 seconds
+      
+
+150
+151
+152        /*---------------------------2.4.5---------------------------*/
+153        /*Créez un dataset MMSE_freq contenant le numéro de patient, son groupe de traitement,
+154            son premier score total  MMSE, et son dernier score MMSE. */
+155        DATA source.MMSE_score_1;
+156            SET source.MMSE_SCORE;
+157            IF Visite = '1' /*première visite*/
+158            THEN score_total_1 = Score_total;
+159            Else delete;
+160            KEEP usubjid Groupe_traitement score_total_1;
+161        RUN;
+
+NOTE: There were 18 observations read from the data set SOURCE.MMSE_SCORE.
+NOTE: The data set SOURCE.MMSE_SCORE_1 has 6 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+162
+163        /*Certains patient ont comme numéro de leur dernière visite 21 et d'autres 20 et parfois meme 17*/
+164        DATA source.MMSE_score_end_20;
+165            SET source.MMSE_SCORE;
+166            IF Visite = '20'
+167            THEN score_total_end = Score_total;
+168            Else delete;
+169            KEEP usubjid Groupe_traitement score_total_end;
+170        RUN;
+
+NOTE: There were 18 observations read from the data set SOURCE.MMSE_SCORE.
+NOTE: The data set SOURCE.MMSE_SCORE_END_20 has 3 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+171
+172        DATA source.MMSE_score_end_21;
+173            SET source.MMSE_SCORE;
+174            IF Visite = '21'
+175            THEN score_total_end = Score_total;
+176            Else delete;
+177            KEEP usubjid Groupe_traitement score_total_end;
+178        RUN;
+
+NOTE: There were 18 observations read from the data set SOURCE.MMSE_SCORE.
+NOTE: The data set SOURCE.MMSE_SCORE_END_21 has 2 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+179
+180        DATA source.MMSE_score_end_17;
+181            SET source.MMSE_SCORE;
+182            IF Visite = '17'
+183            THEN score_total_end = Score_total;
+184            Else delete;
+185            KEEP usubjid Groupe_traitement score_total_end;
+186        RUN;
+
+NOTE: There were 18 observations read from the data set SOURCE.MMSE_SCORE.
+NOTE: The data set SOURCE.MMSE_SCORE_END_17 has 1 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+187
+188        DATA source.MMSE_score_end;
+189            merge source.MMSE_score_end_20  source.MMSE_score_end_21 source.MMSE_score_end_17;
+190            by usubjid;
+191            KEEP usubjid Groupe_traitement score_total_end;
+192        RUN;
+
+NOTE: There were 3 observations read from the data set SOURCE.MMSE_SCORE_END_20.
+NOTE: There were 2 observations read from the data set SOURCE.MMSE_SCORE_END_21.
+NOTE: There were 1 observations read from the data set SOURCE.MMSE_SCORE_END_17.
+NOTE: The data set SOURCE.MMSE_SCORE_END has 6 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+193
+194
+195        DATA source.MMSE_freq;
+196            merge source.MMSE_score_1  source.MMSE_score_end;
+197            by usubjid;
+198        RUN;
+
+NOTE: There were 6 observations read from the data set SOURCE.MMSE_SCORE_1.
+NOTE: There were 6 observations read from the data set SOURCE.MMSE_SCORE_END.
+NOTE: The data set SOURCE.MMSE_FREQ has 6 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+199
+200
+201        /*---------------------------2.4.6---------------------------*/
+202        *Comparaison des score lors de la première et la dernière visite;
+203        PROC ANOVA DATA = source.MMSE_freq;
+204        	CLASS Groupe_traitement;
+205        	model score_total_1=Groupe_traitement;
+206        RUN;
+207
+208        PROC ANOVA DATA = source.MMSE_freq;
+NOTE: PROCEDURE ANOVA used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+209        	CLASS Groupe_traitement;
+210        	model score_total_end=Groupe_traitement;
+211        RUN;
+212
+213
+214        /*---------------------------2.4.7---------------------------*/
+215        *Analyse statistique des scores obtenus à la première et à la dernière visite en fonciton de différent paramètres;
+216        data source.mmse_sexe_age_education;
+NOTE: PROCEDURE ANOVA used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+217        	set source.dm_trt;
+218        	KEEP usubjid SEX TRTDESC age_today ed_group;
+219        run;
+
+NOTE: There were 6 observations read from the data set SOURCE.DM_TRT.
+NOTE: The data set SOURCE.MMSE_SEXE_AGE_EDUCATION has 6 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+220
+221        data source.mmse_sexe_age_education;
+222            merge source.mmse_freq source.mmse_sexe_age_education;
+223            by usubjid;
+224            drop trtdesc;
+225        run;
+
+NOTE: There were 6 observations read from the data set SOURCE.MMSE_FREQ.
+NOTE: There were 6 observations read from the data set SOURCE.MMSE_SEXE_AGE_EDUCATION.
+NOTE: The data set SOURCE.MMSE_SEXE_AGE_EDUCATION has 6 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+226
+227        /*On décide ici de grouper les scores des patients (c'est fait de manière complètement arbitraire) et on mettra: en dessous de 10, entre 10 et 20 et plus de 20;*/
+228        data source.mmse_sexe_age_education;
+229        	set source.mmse_sexe_age_education;
+230        	attrib p_score label="Score lors de la première Visite" length= $40;
+231        	attrib d_score label="Score lors de la dernière Visite" length= $40;
+232        	if(0<=score_total_1<=10) then  p_score = "Inférieur à 10(inclus)" ;
+233        	else if(11<=score_total_1<=20) then p_score = "Entre 10 (exclu) et 20(inclus)";
+234        	else if(21<=score_total_1) then  p_score = "Supérieur à 20(exclus)" ;
+235        	if(0<=score_total_end<=10) then  d_score = "Inférieur à 10(inclus)" ;
+236        	else if(11<=score_total_end<=20) then d_score = "Entre 10 (exclu) et 20(inclus)";
+237        	else if(21<=score_total_end) then  d_score = "Supérieur à 20(exclus)" ;
+238        run;
+
+NOTE: There were 6 observations read from the data set SOURCE.MMSE_SEXE_AGE_EDUCATION.
+NOTE: The data set SOURCE.MMSE_SEXE_AGE_EDUCATION has 6 observations and 9 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+239
+240        /*grouper les patients par tranches d'age*/
+241        data source.mmse_sexe_age_education;
+242        	set source.mmse_sexe_age_education;
+243        	attrib t_age label = "tranche d'age du patient" length= $30;
+244        	if(age_today <= 70) then t_age = "De 50 à 70(inclus) ans";
+245        	else if(71<=age_today<= 80) then t_age = "Entre 70(exclus) et 80(inclus) ans";
+246        	else if(81<=age_today) then t_age = "Plus de 80 ans";
+247
+248        proc sort data= source.mmse_sexe_age_education;
+
+NOTE: There were 6 observations read from the data set SOURCE.MMSE_SEXE_AGE_EDUCATION.
+NOTE: The data set SOURCE.MMSE_SEXE_AGE_EDUCATION has 6 observations and 10 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+249        	by Groupe_traitement;
+250
+251        PROC FREQ data = source.mmse_sexe_age_education;
+NOTE: There were 6 observations read from the data set SOURCE.MMSE_SEXE_AGE_EDUCATION.
+NOTE: The data set SOURCE.MMSE_SEXE_AGE_EDUCATION has 6 observations and 10 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+252        	by Groupe_traitement; *Pour chaque groupe traitement on veux voir si un des facteurs suivants(le sexe, l'age, le niveau d'étude) influe sur l'effet du traitement;
+253        	table p_score*sex d_score*sex p_score*t_age d_score*t_age p_score*ed_group d_score*ed_group /chisq;
+254
+255        RUN;
+NOTE: No statistics are computed for d_score * sex because d_score has fewer than 2 nonmissing levels.
+NOTE: The above message was for the following BY group:
+      Groupe_traitement=Faible
+NOTE: No statistics are computed for d_score * t_age because d_score has fewer than 2 nonmissing levels.
+NOTE: The above message was for the following BY group:
+      Groupe_traitement=Faible
+NOTE: No statistics are computed for d_score * ed_group because d_score has fewer than 2 nonmissing levels.
+NOTE: The above message was for the following BY group:
+      Groupe_traitement=Faible
+NOTE: No statistics are computed for p_score * sex because p_score has fewer than 2 nonmissing levels.
+NOTE: The above message was for the following BY group:
+      Groupe_traitement=Forte
+NOTE: No statistics are computed for d_score * sex because d_score has fewer than 2 nonmissing levels.
+NOTE: The above message was for the following BY group:
+      Groupe_traitement=Forte
+NOTE: No statistics are computed for p_score * t_age because p_score has fewer than 2 nonmissing levels.
+NOTE: The above message was for the following BY group:
+      Groupe_traitement=Forte
+NOTE: No statistics are computed for d_score * t_age because d_score has fewer than 2 nonmissing levels.
+NOTE: The above message was for the following BY group:
+      Groupe_traitement=Forte
+NOTE: No statistics are computed for p_score * ed_group because p_score has fewer than 2 nonmissing levels.
+NOTE: The above message was for the following BY group:
+      Groupe_traitement=Forte
+NOTE: No statistics are computed for d_score * ed_group because d_score has fewer than 2 nonmissing levels.
+NOTE: The above message was for the following BY group:
+      Groupe_traitement=Forte
+NOTE: No statistics are computed for p_score * sex because p_score has fewer than 2 nonmissing levels.
+NOTE: The above message was for the following BY group:
+      Groupe_traitement=Placebo
+NOTE: No statistics are computed for d_score * sex because d_score has fewer than 2 nonmissing levels.
+NOTE: The above message was for the following BY group:
+      Groupe_traitement=Placebo
+NOTE: No statistics are computed for p_score * t_age because p_score has fewer than 2 nonmissing levels.
+NOTE: The above message was for the following BY group:
+      Groupe_traitement=Placebo
+NOTE: No statistics are computed for d_score * t_age because d_score has fewer than 2 nonmissing levels.
+NOTE: The above message was for the following BY group:
+      Groupe_traitement=Placebo
+NOTE: No statistics are computed for p_score * ed_group because p_score has fewer than 2 nonmissing levels.
+NOTE: The above message was for the following BY group:
+      Groupe_traitement=Placebo
+NOTE: No statistics are computed for d_score * ed_group because d_score has fewer than 2 nonmissing levels.
+NOTE: The above message was for the following BY group:
+      Groupe_traitement=Placebo
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+

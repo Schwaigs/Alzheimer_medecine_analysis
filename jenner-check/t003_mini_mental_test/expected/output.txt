@@ -1,0 +1,506 @@
+                   Evolution des scores totaux par groupe de traitement en fonction du temps (visite)                  1
+                                                                                  08:37 Tuesday, December 15, 2026
+
+
+                                                  The ANOVA Procedure
+                                                Class Level Information             
+
+                                   Class                Levels  Values              
+                                   -----------------  --------  --------------------
+                                   Groupe_traitement         3  Faible Forte Placebo
+
+                                         Number of Observations Read         6
+                                         Number of Observations Used         6
+
+                                           Dependent Variable: score_total_1
+
+                    Source                  DF  Sum of Squares     Mean Square    F Value     Pr > F
+                    --------------------------------------------------------------------------------
+                    Groupe_traitement        2         39.0000         19.5000      13.00     0.0333
+                    Error                    3          4.5000          1.5000
+                    Corrected Total          5         43.5000
+
+                                   R-Square: 0.8966  Root MSE: 1.2247  Mean: 13.5000
+
+
+
+                   Evolution des scores totaux par groupe de traitement en fonction du temps (visite)                  2
+                                                                                  08:37 Tuesday, December 15, 2026
+
+
+                                                  The ANOVA Procedure
+                                                Class Level Information             
+
+                                   Class                Levels  Values              
+                                   -----------------  --------  --------------------
+                                   Groupe_traitement         3  Faible Forte Placebo
+
+                                         Number of Observations Read         6
+                                         Number of Observations Used         6
+
+                                          Dependent Variable: score_total_end
+
+                    Source                  DF  Sum of Squares     Mean Square    F Value     Pr > F
+                    --------------------------------------------------------------------------------
+                    Groupe_traitement        2          4.0000          2.0000       0.44     0.6776
+                    Error                    3         13.5000          4.5000
+                    Corrected Total          5         17.5000
+
+                                   R-Square: 0.2286  Root MSE: 2.1213  Mean: 13.5000
+
+
+
+                   Evolution des scores totaux par groupe de traitement en fonction du temps (visite)                  3
+                                                                                  08:37 Tuesday, December 15, 2026
+
+----------------------------------------------- Groupe_traitement=Faible -----------------------------------------------
+
+                                                   The FREQ Procedure
+
+                                                Table of p_score by sex
+
+                                p_score(Score lors de la première Visite)     sex
+
+                                Frequency                     |
+                                Percent                       |
+                                Row Pct                       |
+                                Col Pct                       |F       |M       |  Total
+                                ------------------------------+--------+--------+
+                                Entre 10 (exclu) et 20(inclus)|      1 |      0 |      1
+                                                              |  50.00 |   0.00 |  50.00
+                                                              | 100.00 |   0.00 |
+                                                              | 100.00 |   0.00 |
+                                ------------------------------+--------+--------+
+                                Inférieur à 10(inclus)        |      0 |      1 |      1
+                                                              |   0.00 |  50.00 |  50.00
+                                                              |   0.00 | 100.00 |
+                                                              |   0.00 | 100.00 |
+                                ------------------------------+--------+--------+
+                                Total                                1        1        2
+                                                                 50.00    50.00   100.00
+
+                                         Statistics for Table of p_score by sex
+
+                                 Statistic                     DF       Value      Prob
+                                 ------------------------------------------------------
+                                 Chi-Square                     1      2.0000    0.1573
+                                 Likelihood Ratio Chi-Square    1      2.7726    0.0959
+                                 Continuity Adj. Chi-Square     1      0.0000    1.0000
+                                 Mantel-Haenszel Chi-Square     1      1.0000    0.3173
+                                 Phi Coefficient                       1.0000
+                                 Contingency Coefficient               0.7071
+                                 Cramer's V                            1.0000
+
+            WARNING: 100% of the cells have expected counts less than 5. Chi-Square may not be a valid test.
+
+                                           Fisher's Exact Test
+                                           ----------------------------------
+                                           Cell (1,1) Frequency (F)         1
+                                           Left-sided Pr <= F          1.0000
+                                           Right-sided Pr >= F         0.5000
+
+                                           Table Probability (P)       0.5000
+                                           Two-sided Pr <= P           1.0000
+
+                                                    Sample Size = 2
+
+
+                                                Table of d_score by sex
+
+                                d_score(Score lors de la dernière Visite)     sex
+
+                                Frequency                     |
+                                Percent                       |
+                                Row Pct                       |
+                                Col Pct                       |F       |M       |  Total
+                                ------------------------------+--------+--------+
+                                Entre 10 (exclu) et 20(inclus)|      1 |      1 |      2
+                                                              |  50.00 |  50.00 | 100.00
+                                                              |  50.00 |  50.00 |
+                                                              | 100.00 | 100.00 |
+                                ------------------------------+--------+--------+
+                                Total                                1        1        2
+                                                                 50.00    50.00   100.00
+
+
+                                               Table of p_score by t_age
+
+                             p_score(Score lors de la première Visite)
+                                                            t_age(tranche d'age du patient)
+
+                             Frequency                     |
+                             Percent                       |
+                             Row Pct                       |
+                             Col Pct                       |De 50 à |Entre 70|  Total
+                                                           |70(inclu|(exclus)|
+                                                           |s) ans  | et 80(i|
+                                                           |        |nclus)  |
+                             ------------------------------+--------+--------+
+                             Entre 10 (exclu) et 20(inclus)|      0 |      1 |      1
+                                                           |   0.00 |  50.00 |  50.00
+                                                           |   0.00 | 100.00 |
+                                                           |   0.00 | 100.00 |
+                             ------------------------------+--------+--------+
+                             Inférieur à 10(inclus)        |      1 |      0 |      1
+                                                           |  50.00 |   0.00 |  50.00
+                                                           | 100.00 |   0.00 |
+                                                           | 100.00 |   0.00 |
+                             ------------------------------+--------+--------+
+                             Total                                1        1        2
+                                                              50.00    50.00   100.00
+
+                                        Statistics for Table of p_score by t_age
+
+                                 Statistic                     DF       Value      Prob
+                                 ------------------------------------------------------
+                                 Chi-Square                     1      2.0000    0.1573
+                                 Likelihood Ratio Chi-Square    1      2.7726    0.0959
+                                 Continuity Adj. Chi-Square     1      0.0000    1.0000
+                                 Mantel-Haenszel Chi-Square     1      1.0000    0.3173
+                                 Phi Coefficient                      -1.0000
+                                 Contingency Coefficient               0.7071
+                                 Cramer's V                           -1.0000
+
+            WARNING: 100% of the cells have expected counts less than 5. Chi-Square may not be a valid test.
+
+                                           Fisher's Exact Test
+                                           ----------------------------------
+                                           Cell (1,1) Frequency (F)         0
+                                           Left-sided Pr <= F          0.5000
+                                           Right-sided Pr >= F         1.0000
+
+                                           Table Probability (P)       0.5000
+                                           Two-sided Pr <= P           1.0000
+
+                                                    Sample Size = 2
+
+
+                                               Table of d_score by t_age
+
+                             d_score(Score lors de la dernière Visite)
+                                                            t_age(tranche d'age du patient)
+
+                             Frequency                     |
+                             Percent                       |
+                             Row Pct                       |
+                             Col Pct                       |De 50 à |Entre 70|  Total
+                                                           |70(inclu|(exclus)|
+                                                           |s) ans  | et 80(i|
+                                                           |        |nclus)  |
+                             ------------------------------+--------+--------+
+                             Entre 10 (exclu) et 20(inclus)|      1 |      1 |      2
+                                                           |  50.00 |  50.00 | 100.00
+                                                           |  50.00 |  50.00 |
+                                                           | 100.00 | 100.00 |
+                             ------------------------------+--------+--------+
+                             Total                                1        1        2
+                                                              50.00    50.00   100.00
+
+
+                                              Table of p_score by ed_group
+
+                                p_score(Score lors de la première Visite)     ed_group
+
+                                Frequency                     |
+                                Percent                       |
+                                Row Pct                       |
+                                Col Pct                       |       1|       2|  Total
+                                ------------------------------+--------+--------+
+                                Entre 10 (exclu) et 20(inclus)|      0 |      1 |      1
+                                                              |   0.00 |  50.00 |  50.00
+                                                              |   0.00 | 100.00 |
+                                                              |   0.00 | 100.00 |
+                                ------------------------------+--------+--------+
+                                Inférieur à 10(inclus)        |      1 |      0 |      1
+                                                              |  50.00 |   0.00 |  50.00
+                                                              | 100.00 |   0.00 |
+                                                              | 100.00 |   0.00 |
+                                ------------------------------+--------+--------+
+                                Total                                1        1        2
+                                                                 50.00    50.00   100.00
+
+                                      Statistics for Table of p_score by ed_group
+
+                                 Statistic                     DF       Value      Prob
+                                 ------------------------------------------------------
+                                 Chi-Square                     1      2.0000    0.1573
+                                 Likelihood Ratio Chi-Square    1      2.7726    0.0959
+                                 Continuity Adj. Chi-Square     1      0.0000    1.0000
+                                 Mantel-Haenszel Chi-Square     1      1.0000    0.3173
+                                 Phi Coefficient                      -1.0000
+                                 Contingency Coefficient               0.7071
+                                 Cramer's V                           -1.0000
+
+            WARNING: 100% of the cells have expected counts less than 5. Chi-Square may not be a valid test.
+
+                                           Fisher's Exact Test
+                                           ----------------------------------
+                                           Cell (1,1) Frequency (F)         0
+                                           Left-sided Pr <= F          0.5000
+                                           Right-sided Pr >= F         1.0000
+
+                                           Table Probability (P)       0.5000
+                                           Two-sided Pr <= P           1.0000
+
+                                                    Sample Size = 2
+
+
+                                              Table of d_score by ed_group
+
+                                d_score(Score lors de la dernière Visite)     ed_group
+
+                                Frequency                     |
+                                Percent                       |
+                                Row Pct                       |
+                                Col Pct                       |       1|       2|  Total
+                                ------------------------------+--------+--------+
+                                Entre 10 (exclu) et 20(inclus)|      1 |      1 |      2
+                                                              |  50.00 |  50.00 | 100.00
+                                                              |  50.00 |  50.00 |
+                                                              | 100.00 | 100.00 |
+                                ------------------------------+--------+--------+
+                                Total                                1        1        2
+                                                                 50.00    50.00   100.00
+
+
+                   Evolution des scores totaux par groupe de traitement en fonction du temps (visite)                  4
+                                                                                  08:37 Tuesday, December 15, 2026
+
+----------------------------------------------- Groupe_traitement=Forte ------------------------------------------------
+
+                                                   The FREQ Procedure
+
+                                                Table of p_score by sex
+
+                                p_score(Score lors de la première Visite)     sex
+
+                                Frequency                     |
+                                Percent                       |
+                                Row Pct                       |
+                                Col Pct                       |F       |M       |  Total
+                                ------------------------------+--------+--------+
+                                Entre 10 (exclu) et 20(inclus)|      1 |      1 |      2
+                                                              |  50.00 |  50.00 | 100.00
+                                                              |  50.00 |  50.00 |
+                                                              | 100.00 | 100.00 |
+                                ------------------------------+--------+--------+
+                                Total                                1        1        2
+                                                                 50.00    50.00   100.00
+
+
+                                                Table of d_score by sex
+
+                                d_score(Score lors de la dernière Visite)     sex
+
+                                Frequency                     |
+                                Percent                       |
+                                Row Pct                       |
+                                Col Pct                       |F       |M       |  Total
+                                ------------------------------+--------+--------+
+                                Entre 10 (exclu) et 20(inclus)|      1 |      1 |      2
+                                                              |  50.00 |  50.00 | 100.00
+                                                              |  50.00 |  50.00 |
+                                                              | 100.00 | 100.00 |
+                                ------------------------------+--------+--------+
+                                Total                                1        1        2
+                                                                 50.00    50.00   100.00
+
+
+                                               Table of p_score by t_age
+
+                             p_score(Score lors de la première Visite)
+                                                            t_age(tranche d'age du patient)
+
+                             Frequency                     |
+                             Percent                       |
+                             Row Pct                       |
+                             Col Pct                       |De 50 à |Entre 70|  Total
+                                                           |70(inclu|(exclus)|
+                                                           |s) ans  | et 80(i|
+                                                           |        |nclus)  |
+                             ------------------------------+--------+--------+
+                             Entre 10 (exclu) et 20(inclus)|      1 |      1 |      2
+                                                           |  50.00 |  50.00 | 100.00
+                                                           |  50.00 |  50.00 |
+                                                           | 100.00 | 100.00 |
+                             ------------------------------+--------+--------+
+                             Total                                1        1        2
+                                                              50.00    50.00   100.00
+
+
+                                               Table of d_score by t_age
+
+                             d_score(Score lors de la dernière Visite)
+                                                            t_age(tranche d'age du patient)
+
+                             Frequency                     |
+                             Percent                       |
+                             Row Pct                       |
+                             Col Pct                       |De 50 à |Entre 70|  Total
+                                                           |70(inclu|(exclus)|
+                                                           |s) ans  | et 80(i|
+                                                           |        |nclus)  |
+                             ------------------------------+--------+--------+
+                             Entre 10 (exclu) et 20(inclus)|      1 |      1 |      2
+                                                           |  50.00 |  50.00 | 100.00
+                                                           |  50.00 |  50.00 |
+                                                           | 100.00 | 100.00 |
+                             ------------------------------+--------+--------+
+                             Total                                1        1        2
+                                                              50.00    50.00   100.00
+
+
+                                              Table of p_score by ed_group
+
+                                p_score(Score lors de la première Visite)     ed_group
+
+                                Frequency                     |
+                                Percent                       |
+                                Row Pct                       |
+                                Col Pct                       |       1|       2|  Total
+                                ------------------------------+--------+--------+
+                                Entre 10 (exclu) et 20(inclus)|      1 |      1 |      2
+                                                              |  50.00 |  50.00 | 100.00
+                                                              |  50.00 |  50.00 |
+                                                              | 100.00 | 100.00 |
+                                ------------------------------+--------+--------+
+                                Total                                1        1        2
+                                                                 50.00    50.00   100.00
+
+
+                                              Table of d_score by ed_group
+
+                                d_score(Score lors de la dernière Visite)     ed_group
+
+                                Frequency                     |
+                                Percent                       |
+                                Row Pct                       |
+                                Col Pct                       |       1|       2|  Total
+                                ------------------------------+--------+--------+
+                                Entre 10 (exclu) et 20(inclus)|      1 |      1 |      2
+                                                              |  50.00 |  50.00 | 100.00
+                                                              |  50.00 |  50.00 |
+                                                              | 100.00 | 100.00 |
+                                ------------------------------+--------+--------+
+                                Total                                1        1        2
+                                                                 50.00    50.00   100.00
+
+
+                   Evolution des scores totaux par groupe de traitement en fonction du temps (visite)                  5
+                                                                                  08:37 Tuesday, December 15, 2026
+
+---------------------------------------------- Groupe_traitement=Placebo -----------------------------------------------
+
+                                                   The FREQ Procedure
+
+                                                Table of p_score by sex
+
+                                p_score(Score lors de la première Visite)     sex
+
+                                Frequency                     |
+                                Percent                       |
+                                Row Pct                       |
+                                Col Pct                       |F       |M       |  Total
+                                ------------------------------+--------+--------+
+                                Entre 10 (exclu) et 20(inclus)|      1 |      1 |      2
+                                                              |  50.00 |  50.00 | 100.00
+                                                              |  50.00 |  50.00 |
+                                                              | 100.00 | 100.00 |
+                                ------------------------------+--------+--------+
+                                Total                                1        1        2
+                                                                 50.00    50.00   100.00
+
+
+                                                Table of d_score by sex
+
+                                d_score(Score lors de la dernière Visite)     sex
+
+                                Frequency                     |
+                                Percent                       |
+                                Row Pct                       |
+                                Col Pct                       |F       |M       |  Total
+                                ------------------------------+--------+--------+
+                                Entre 10 (exclu) et 20(inclus)|      1 |      1 |      2
+                                                              |  50.00 |  50.00 | 100.00
+                                                              |  50.00 |  50.00 |
+                                                              | 100.00 | 100.00 |
+                                ------------------------------+--------+--------+
+                                Total                                1        1        2
+                                                                 50.00    50.00   100.00
+
+
+                                               Table of p_score by t_age
+
+                             p_score(Score lors de la première Visite)
+                                                            t_age(tranche d'age du patient)
+
+                             Frequency                     |
+                             Percent                       |
+                             Row Pct                       |
+                             Col Pct                       |Plus de |  Total
+                                                           |80 ans  |
+                             ------------------------------+--------+
+                             Entre 10 (exclu) et 20(inclus)|      2 |      2
+                                                           | 100.00 | 100.00
+                                                           | 100.00 |
+                                                           | 100.00 |
+                             ------------------------------+--------+
+                             Total                                2        2
+                                                             100.00   100.00
+
+
+                                               Table of d_score by t_age
+
+                             d_score(Score lors de la dernière Visite)
+                                                            t_age(tranche d'age du patient)
+
+                             Frequency                     |
+                             Percent                       |
+                             Row Pct                       |
+                             Col Pct                       |Plus de |  Total
+                                                           |80 ans  |
+                             ------------------------------+--------+
+                             Entre 10 (exclu) et 20(inclus)|      2 |      2
+                                                           | 100.00 | 100.00
+                                                           | 100.00 |
+                                                           | 100.00 |
+                             ------------------------------+--------+
+                             Total                                2        2
+                                                             100.00   100.00
+
+
+                                              Table of p_score by ed_group
+
+                                p_score(Score lors de la première Visite)     ed_group
+
+                                Frequency                     |
+                                Percent                       |
+                                Row Pct                       |
+                                Col Pct                       |       1|       2|  Total
+                                ------------------------------+--------+--------+
+                                Entre 10 (exclu) et 20(inclus)|      1 |      1 |      2
+                                                              |  50.00 |  50.00 | 100.00
+                                                              |  50.00 |  50.00 |
+                                                              | 100.00 | 100.00 |
+                                ------------------------------+--------+--------+
+                                Total                                1        1        2
+                                                                 50.00    50.00   100.00
+
+
+                                              Table of d_score by ed_group
+
+                                d_score(Score lors de la dernière Visite)     ed_group
+
+                                Frequency                     |
+                                Percent                       |
+                                Row Pct                       |
+                                Col Pct                       |       1|       2|  Total
+                                ------------------------------+--------+--------+
+                                Entre 10 (exclu) et 20(inclus)|      1 |      1 |      2
+                                                              |  50.00 |  50.00 | 100.00
+                                                              |  50.00 |  50.00 |
+                                                              | 100.00 | 100.00 |
+                                ------------------------------+--------+--------+
+                                Total                                1        1        2
+                                                                 50.00    50.00   100.00
+

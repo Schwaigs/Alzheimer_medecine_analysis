@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-15T08:37:16.343331Z",
+  "_captured_run_id": "r_e3c13baa7420468d84708f4dd627ed1f",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set SOURCE.PE has 13 observations and 8 variables.",
+    "NOTE: The data set SOURCE.PE_LAST_VISIT has 6 observations and 8 variables.",
+    "NOTE: PROCEDURE ANOVA used (Total process time):"
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
