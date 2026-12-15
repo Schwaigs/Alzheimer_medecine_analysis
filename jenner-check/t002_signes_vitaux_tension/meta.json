@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_signes_vitaux_tension",
+  "source_file": "src/2.3_Signes_vitaux.sas",
+  "source_blob_sha": "278e847b8c23d0596cff7b6879e8376be0f404ce",
+  "source_commit": "d960c0e0da4f82fbf81e015f3d41a7fd65a787b1",
+  "notes": "Classification de la tension (systolique/diastolique), fusion avec visites et traitement, FREQ, ANOVA SYS/DIA; mock vital_signs, date_of_visit, DM_TRT (6 patients) in autoexec"
+}

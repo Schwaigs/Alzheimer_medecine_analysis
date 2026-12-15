@@ -1,0 +1,187 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2          libname source ".";
+NOTE: Libref SOURCE was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_77c93f0dc6a940f68dec28515a6aff1c
+3          data source.vital_signs;
+4           input usubjid $ visid visdesc $ temp hrt sys dia;
+5           datalines;
+19         ;
+20         run;
+
+NOTE: The data set SOURCE.VITAL_SIGNS has 13 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+21         data source.date_of_visit;
+22          input usubjid $ visid visdt :date9.;
+23          format visdt date9.;
+24          datalines;
+38         ;
+39         run;
+
+NOTE: The data set SOURCE.DATE_OF_VISIT has 13 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+40         data source.dm_trt;
+41          input usubjid $ trtcd $;
+42          datalines;
+49         ;
+50         run;
+
+NOTE: The data set SOURCE.DM_TRT has 6 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+51
+52         /*2.3.1 Mise en place de la variable tension*/
+53
+54         Data source.Vital_Signs_calc;
+55         set source.vital_signs;
+56         sys_t = -1;
+57         dia_t = -1;
+58         array t{6} $40 ('Tension Optimale','Tension Normale','Hypertension Normale Elevée','Hypertension Légère','Hypertension Modérée','Hypertension Sévère');
+59         attrib Tension label="Diagnostique tension" length= $40;
+60         *On verifie la systolique;
+61         if(SYS<120) then  sys_t = 1 ;
+62         else if(120<=SYS<=129) then sys_t = 2 ;
+63         else if(130<=SYS<=139) then sys_t = 3;
+64         else if(140<=SYS<=159) then sys_t = 4;
+65         else if(160<=SYS<=179) then sys_t = 5;
+66         else sys_t = 6;
+67
+68         *On vérifie la diastolique;
+69         if(DIA<80) then  dia_t = 1 ;
+70         else if(80<=DIA<=84) then dia_t = 2 ;
+71         else if(85<=DIA<=89) then dia_t = 3;
+72         else if(90<=DIA<=99) then dia_t = 4;
+73         else if(100<=DIA<=109) then dia_t = 5;
+74         else dia_t = 6;
+75         *On prend la valeurqui est la plus basse au cas où les 2 valeurs osnt en désaccord;
+76         if(dia_t=-1 OR sys_t=-1)then tension =.;
+77         if(dia_t>sys_t)then        tension = t{dia_t};
+78         else tension=t{sys_t};
+79         DATA source.Vital_Signs;
+NOTE: A missing value is less than every number, so comparisons were true for missing
+      values. To leave them out, write "not missing(x) and" before the comparison.
+      Each place is given by: (Number of times) at (Line):(Column).
+      1 at 61:7   1 at 69:7
+
+NOTE: There were 13 observations read from the data set SOURCE.VITAL_SIGNS.
+NOTE: The data set SOURCE.VITAL_SIGNS_CALC has 13 observations and 16 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+80         *on enleve les variables qu'on vuet pas dans le tableau;
+81         SET source.Vital_Signs_calc(drop= sys_t dia_t t1 t2 t3 t4 t5 t6);
+82
+83         *2.3.2;
+84         *table intermediare;
+85         *on fusionne les 2 tableaux pour pouvoir avoir une date sur les diagnostiques de tension réalisés;
+86         DATA source.VS_facultatif;
+
+NOTE: There were 13 observations read from the data set SOURCE.VITAL_SIGNS_CALC.
+NOTE: The data set SOURCE.VITAL_SIGNS has 13 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+87         merge source.Vital_Signs (IN=mark1) source.date_of_visit (IN=mark2);
+88         by usubjid visid;
+89         if mark1 or mark2 then output;
+90         RUN;
+
+NOTE: There were 13 observations read from the data set SOURCE.VITAL_SIGNS.
+NOTE: There were 13 observations read from the data set SOURCE.DATE_OF_VISIT.
+NOTE: The data set SOURCE.VS_FACULTATIF has 13 observations and 9 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+91
+92         *On va mettre la valeur "Non calculé" sur les tensions qui
+93         n'ont pas été pris lors de certaines visites;
+94         DATA source.VS;
+95         set source.VS_facultatif;
+96         if(SYS=. AND DIA =.)then tension = "Non calculé";
+97         RUN;
+
+NOTE: There were 13 observations read from the data set SOURCE.VS_FACULTATIF.
+NOTE: The data set SOURCE.VS has 13 observations and 9 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+98
+99         *2.3.3;
+100        *creation de VS_DM en fusionnant  VS et DM_TRT cela va nous permettre
+101        de regarder l'évolution de la tension en fonction du traitement que les individus suivent;
+102        DATA source.VS_DM;
+103        merge source.VS (IN=mark1) source.DM_TRT (IN=mark2);
+104        by usubjid;
+105        if mark1 or mark2 then output;
+106        RUN;
+
+NOTE: There were 13 observations read from the data set SOURCE.VS.
+NOTE: There were 6 observations read from the data set SOURCE.DM_TRT.
+NOTE: The data set SOURCE.VS_DM has 13 observations and 10 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+107
+108        *2.3.4;
+109        *La fréquence des tensions en fonction du groupe de traitement;
+110        PROC FREQ data = source.VS_DM;
+111        table Tension*TRTCD;
+112        RUN;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+113
+114        *2.3.5;
+115        *Comparaison des moyennes des systoliques des patients.;
+116        PROC ANOVA DATA = source.VS_DM;
+117        CLASS TRTCD;
+118        model SYS=TRTCD;
+119        RUN;
+120        *Comparaison des moyennes des diastoliques des patients.;
+121        PROC ANOVA DATA = source.VS_DM;
+NOTE: PROCEDURE ANOVA used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+122        CLASS TRTCD;
+123        model DIA=TRTCD;
+124        RUN;
+125        *Comparaison des moyennes des tensions des patients;
+126        PROC FREQ data = source.VS_DM;
+NOTE: PROCEDURE ANOVA used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+127        table Tension*TRTCD/chisq;
+128        RUN;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+

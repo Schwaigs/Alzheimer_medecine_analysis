@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_examen_physique_imc",
+  "source_file": "src/2.2_Examen_physique.sas",
+  "source_blob_sha": "cc37234a91775cf025d61c9b9a331d872bbbedec",
+  "source_commit": "d960c0e0da4f82fbf81e015f3d41a7fd65a787b1",
+  "notes": "Calcul de l'IMC par visite, fusion avec dates et groupes, ANOVA de l'IMC et statistiques descriptives poids/taille; mock physical_exam, date_of_visit, DM_TRT (6 patients) in autoexec"
+}

@@ -1,0 +1,168 @@
+                                                   The Jenner System              08:37 Tuesday, December 15, 2026     1
+
+                                                   The FREQ Procedure
+
+                                               Table of Tension by trtcd
+
+                             Tension(Diagnostique tension)     trtcd
+
+                             Frequency                  |
+                             Percent                    |
+                             Row Pct                    |
+                             Col Pct                    |1       |2       |3       |  Total
+                             ---------------------------+--------+--------+--------+
+                             Hypertension Légère        |      1 |      1 |      0 |      2
+                                                        |   7.69 |   7.69 |   0.00 |  15.38
+                                                        |  50.00 |  50.00 |   0.00 |
+                                                        |  20.00 |  25.00 |   0.00 |
+                             ---------------------------+--------+--------+--------+
+                             Hypertension Modérée       |      0 |      1 |      0 |      1
+                                                        |   0.00 |   7.69 |   0.00 |   7.69
+                                                        |   0.00 | 100.00 |   0.00 |
+                                                        |   0.00 |  25.00 |   0.00 |
+                             ---------------------------+--------+--------+--------+
+                             Hypertension Normale Elevée|      0 |      2 |      0 |      2
+                                                        |   0.00 |  15.38 |   0.00 |  15.38
+                                                        |   0.00 | 100.00 |   0.00 |
+                                                        |   0.00 |  50.00 |   0.00 |
+                             ---------------------------+--------+--------+--------+
+                             Hypertension Sévère        |      0 |      0 |      1 |      1
+                                                        |   0.00 |   0.00 |   7.69 |   7.69
+                                                        |   0.00 |   0.00 | 100.00 |
+                                                        |   0.00 |   0.00 |  25.00 |
+                             ---------------------------+--------+--------+--------+
+                             Non calculé                |      1 |      0 |      0 |      1
+                                                        |   7.69 |   0.00 |   0.00 |   7.69
+                                                        | 100.00 |   0.00 |   0.00 |
+                                                        |  20.00 |   0.00 |   0.00 |
+                             ---------------------------+--------+--------+--------+
+                             Tension Normale            |      2 |      0 |      1 |      3
+                                                        |  15.38 |   0.00 |   7.69 |  23.08
+                                                        |  66.67 |   0.00 |  33.33 |
+                                                        |  40.00 |   0.00 |  25.00 |
+                             ---------------------------+--------+--------+--------+
+                             Tension Optimale           |      1 |      0 |      2 |      3
+                                                        |   7.69 |   0.00 |  15.38 |  23.08
+                                                        |  33.33 |   0.00 |  66.67 |
+                                                        |  20.00 |   0.00 |  50.00 |
+                             ---------------------------+--------+--------+--------+
+                             Total                             5        4        4       13
+                                                           38.46    30.77    30.77   100.00
+
+
+                                                   The Jenner System              08:37 Tuesday, December 15, 2026     2
+
+
+                                                  The ANOVA Procedure
+                                                Class Level Information   
+
+                                              Class       Levels  Values  
+                                              --------  --------  --------
+                                              trtcd            3  1 2 3   
+
+                                         Number of Observations Read        13
+                                         Number of Observations Used        12
+
+                                                Dependent Variable: sys
+
+                    Source                  DF  Sum of Squares     Mean Square    F Value     Pr > F
+                    --------------------------------------------------------------------------------
+                    trtcd                    2        513.1667        256.5833       0.48     0.6324
+                    Error                    9       4787.7500        531.9722
+                    Corrected Total         11       5300.9167
+
+                                  R-Square: 0.0968  Root MSE: 23.0645  Mean: 136.0833
+
+
+
+                                                   The Jenner System              08:37 Tuesday, December 15, 2026     3
+
+
+                                                  The ANOVA Procedure
+                                                Class Level Information   
+
+                                              Class       Levels  Values  
+                                              --------  --------  --------
+                                              trtcd            3  1 2 3   
+
+                                         Number of Observations Read        13
+                                         Number of Observations Used        12
+
+                                                Dependent Variable: dia
+
+                    Source                  DF  Sum of Squares     Mean Square    F Value     Pr > F
+                    --------------------------------------------------------------------------------
+                    trtcd                    2        301.5000        150.7500       0.81     0.4748
+                    Error                    9       1674.7500        186.0833
+                    Corrected Total         11       1976.2500
+
+                                   R-Square: 0.1526  Root MSE: 13.6412  Mean: 85.7500
+
+
+
+                                                   The Jenner System              08:37 Tuesday, December 15, 2026     4
+
+                                                   The FREQ Procedure
+
+                                               Table of Tension by trtcd
+
+                             Tension(Diagnostique tension)     trtcd
+
+                             Frequency                  |
+                             Percent                    |
+                             Row Pct                    |
+                             Col Pct                    |1       |2       |3       |  Total
+                             ---------------------------+--------+--------+--------+
+                             Hypertension Légère        |      1 |      1 |      0 |      2
+                                                        |   7.69 |   7.69 |   0.00 |  15.38
+                                                        |  50.00 |  50.00 |   0.00 |
+                                                        |  20.00 |  25.00 |   0.00 |
+                             ---------------------------+--------+--------+--------+
+                             Hypertension Modérée       |      0 |      1 |      0 |      1
+                                                        |   0.00 |   7.69 |   0.00 |   7.69
+                                                        |   0.00 | 100.00 |   0.00 |
+                                                        |   0.00 |  25.00 |   0.00 |
+                             ---------------------------+--------+--------+--------+
+                             Hypertension Normale Elevée|      0 |      2 |      0 |      2
+                                                        |   0.00 |  15.38 |   0.00 |  15.38
+                                                        |   0.00 | 100.00 |   0.00 |
+                                                        |   0.00 |  50.00 |   0.00 |
+                             ---------------------------+--------+--------+--------+
+                             Hypertension Sévère        |      0 |      0 |      1 |      1
+                                                        |   0.00 |   0.00 |   7.69 |   7.69
+                                                        |   0.00 |   0.00 | 100.00 |
+                                                        |   0.00 |   0.00 |  25.00 |
+                             ---------------------------+--------+--------+--------+
+                             Non calculé                |      1 |      0 |      0 |      1
+                                                        |   7.69 |   0.00 |   0.00 |   7.69
+                                                        | 100.00 |   0.00 |   0.00 |
+                                                        |  20.00 |   0.00 |   0.00 |
+                             ---------------------------+--------+--------+--------+
+                             Tension Normale            |      2 |      0 |      1 |      3
+                                                        |  15.38 |   0.00 |   7.69 |  23.08
+                                                        |  66.67 |   0.00 |  33.33 |
+                                                        |  40.00 |   0.00 |  25.00 |
+                             ---------------------------+--------+--------+--------+
+                             Tension Optimale           |      1 |      0 |      2 |      3
+                                                        |   7.69 |   0.00 |  15.38 |  23.08
+                                                        |  33.33 |   0.00 |  66.67 |
+                                                        |  20.00 |   0.00 |  50.00 |
+                             ---------------------------+--------+--------+--------+
+                             Total                             5        4        4       13
+                                                           38.46    30.77    30.77   100.00
+
+                                        Statistics for Table of Tension by trtcd
+
+                                 Statistic                     DF       Value      Prob
+                                 ------------------------------------------------------
+                                 Chi-Square                    12     15.2750    0.2267
+                                 Likelihood Ratio Chi-Square   12     18.0028    0.1156
+                                 Mantel-Haenszel Chi-Square     1      0.2632    0.6080
+                                 Phi Coefficient                       1.0840
+                                 Contingency Coefficient               0.7350
+                                 Cramer's V                            0.7665
+
+            WARNING: 100% of the cells have expected counts less than 5. Chi-Square may not be a valid test.
+
+                                                    Sample Size = 13
+

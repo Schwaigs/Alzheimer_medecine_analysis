@@ -1,0 +1,7 @@
+{
+  "bundle": "t003_mini_mental_test",
+  "source_file": "src/2.4_Mini_mental_test.sas",
+  "source_blob_sha": "a399fa2e5ce5eaec7a0cee20b8acc370a113f09e",
+  "source_commit": "d960c0e0da4f82fbf81e015f3d41a7fd65a787b1",
+  "notes": "MMSE: TRANSPOSE par patient/visite, score total, moyennes par groupe, ANOVA premier/dernier score, FREQ par tranche; mock mmse_result, treatment_assignment, dm_trt (6 patients) in autoexec"
+}

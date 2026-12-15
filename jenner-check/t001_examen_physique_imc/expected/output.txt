@@ -1,0 +1,96 @@
+                                                   The Jenner System              08:37 Tuesday, December 15, 2026     1
+
+                                                  The MEANS Procedure
+
+                                             Analysis Variable : IMC IMC
+
+                                                          N
+                                            trtcd       Obs            Mean
+                                            -------------------------------
+                                            1             2      22.8050000
+
+                                            2             2      25.7200000
+
+                                            3             2      23.4200000
+                                            -------------------------------
+
+
+                                              IMC par groupe de traitement        08:37 Tuesday, December 15, 2026     2
+
+
+                                                  The ANOVA Procedure
+                                                Class Level Information   
+
+                                              Class       Levels  Values  
+                                              --------  --------  --------
+                                              trtcd            3  1 2 3   
+
+                                         Number of Observations Read         6
+                                         Number of Observations Used         6
+
+                                                Dependent Variable: IMC
+
+                    Source                  DF  Sum of Squares     Mean Square    F Value     Pr > F
+                    --------------------------------------------------------------------------------
+                    trtcd                    2          9.4436          4.7218       2.82     0.2045
+                    Error                    3          5.0209          1.6736
+                    Corrected Total          5         14.4645
+
+                                   R-Square: 0.6529  Root MSE: 1.2937  Mean: 23.9817
+
+
+
+                                         Poids par rapport à tout les patients    08:37 Tuesday, December 15, 2026     3
+
+                                                  The MEANS Procedure
+
+                                                Analysis Variable : wgt
+
+                                           Maximum         Minimum            Mean
+                                      --------------------------------------------
+                                        91.0000000      55.0000000      70.9387618
+                                      --------------------------------------------
+
+
+                                         Taille par rapport à tout les patients                                        4
+                                                                                  08:37 Tuesday, December 15, 2026
+
+                                                  The MEANS Procedure
+
+                                                Analysis Variable : hgt
+
+                                           Maximum         Minimum            Mean
+                                      --------------------------------------------
+                                       185.0000000     158.0000000     171.9230769
+                                      --------------------------------------------
+
+
+                                               Poids par rapport au sexe          08:37 Tuesday, December 15, 2026     5
+
+                                                  The MEANS Procedure
+
+                                               Analysis Variable : wgt
+
+                                          N
+                            sex         Obs         Maximum         Minimum            Mean
+                            ---------------------------------------------------------------
+                            F             6      66.0000000      55.0000000      61.0339839
+
+                            M             7      91.0000000      70.0000000      79.4285714
+                            ---------------------------------------------------------------
+
+
+                                               Taille par rapport au sexe         08:37 Tuesday, December 15, 2026     6
+
+                                                  The MEANS Procedure
+
+                                               Analysis Variable : hgt
+
+                                          N
+                            sex         Obs         Maximum         Minimum            Mean
+                            ---------------------------------------------------------------
+                            F             6     170.0000000     158.0000000     163.3333333
+
+                            M             7     185.0000000     175.0000000     179.2857143
+                            ---------------------------------------------------------------
+

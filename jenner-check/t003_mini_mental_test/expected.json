@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-15T08:37:16.352332Z",
+  "_captured_run_id": "r_0c2ab8ab14f44466b295ab6f9e9fdfa0",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set SOURCE.MMSE_SEXE_AGE_EDUCATION has 6 observations and 10 variables.",
+    "NOTE: The data set SOURCE.MMSE_SEXE_AGE_EDUCATION has 6 observations and 10 variables.",
+    "NOTE: The data set SOURCE.MMSE_FREQ has 6 observations and 4 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
